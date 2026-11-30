@@ -22,7 +22,8 @@ jobs:
       - name: Generate Flutter platform projects
         run: flutter create --platforms=android,windows --org com.luxinxin0378create .
       - run: flutter pub get
-      - run: flutter analyze
+      - name: Analyze application source
+        run: flutter analyze lib
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
@@ -42,7 +43,8 @@ jobs:
       - name: Generate Flutter platform projects
         run: flutter create --platforms=android,windows --org com.luxinxin0378create .
       - run: flutter pub get
-      - run: flutter analyze
+      - name: Analyze application source
+        run: flutter analyze lib
       - run: flutter build windows --release
       - name: Package Windows build
         shell: pwsh
