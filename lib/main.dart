@@ -66,18 +66,34 @@ class _DownloadHomePageState extends State<DownloadHomePage> {
           : 'video_${DateTime.now().millisecondsSinceEpoch}.mp4';
       final safeName = name.replaceAll(RegExp(r'[^a-zA-Z0-9._-]'), '_');
       final target = File('${dir.path}/$safeName');
-      await Dio().download(
+      final temporary = File('${target.path}.part');
+      if (await temporary.exists()) await temporary.delete();
+      final response = await Dio().download(
         uri.toString(),
-        target.path,
-        options: Options(followRedirects: true, receiveTimeout: const Duration(minutes: 10)),
+        temporary.path,
+        options: Options(
+          followRedirects: true,
+          receiveTimeout: const Duration(minutes: 10),
+          headers: const {'Accept': 'video/*,application/octet-stream'},
+        ),
         onReceiveProgress: (received, total) {
           if (mounted && total > 0) setState(() => _progress = received / total);
         },
       );
+      final contentType = response.headers.value(Headers.contentTypeHeader)?.toLowerCase() ?? '';
+      final isMedia = contentType.startsWith('video/') ||
+          contentType.contains('application/octet-stream') ||
+          contentType.contains('application/mp4');
+      if (!isMedia) {
+        await temporary.delete();
+        throw const FormatException('服务器返回的不是可识别的视频文件。请使用网站明确授权的媒体直链。');
+      }
+      if (await target.exists()) await target.delete();
+      final saved = await temporary.rename(target.path);
       if (!mounted) return;
       setState(() {
-        _history.insert(0, target.path);
-        _status = '下载完成：${target.path}';
+        _history.insert(0, saved.path);
+        _status = '下载完成：${saved.path}';
         _progress = 1;
       });
     } on DioException catch (e) {
