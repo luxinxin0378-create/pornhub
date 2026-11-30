@@ -19,6 +19,8 @@ jobs:
         with:
           channel: stable
           cache: true
+      - name: Generate Flutter platform projects
+        run: flutter create --platforms=android,windows --org com.luxinxin0378create .
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter build apk --release
@@ -37,6 +39,8 @@ jobs:
         with:
           channel: stable
           cache: true
+      - name: Generate Flutter platform projects
+        run: flutter create --platforms=android,windows --org com.luxinxin0378create .
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter build windows --release
